@@ -1,0 +1,108 @@
+:root {
+  --rm-black: #0a0a0a;
+  --rm-gray-card: #23272f;
+  --rm-gray-input: #323743;
+  --rm-gray-border: #4b5262;
+  --rm-portal: #97ce4c;
+  --rm-cyan: #00b5cc;
+  --rm-text: #f1f5f9;
+}
+
+body {
+  background-color: var(--rm-black) !important;
+  color: var(--rm-text) !important;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Tarjetas, barra superior y modales en gris */
+.bg-rm-card,
+.card.bg-rm-card,
+.modal-content.bg-rm-card,
+.offcanvas.bg-rm-card {
+  background-color: var(--rm-gray-card) !important;
+  border: 1px solid var(--rm-gray-border) !important;
+  color: var(--rm-text) !important;
+}
+
+/* Inputs, selects y cajas internas en gris medio */
+.input-rm,
+.form-control.input-rm,
+.form-select.input-rm {
+  background-color: var(--rm-gray-input) !important;
+  border: 1px solid var(--rm-gray-border) !important;
+  color: #ffffff !important;
+}
+
+.input-rm::placeholder {
+  color: #b0b7c3 !important;
+}
+
+.input-rm:focus {
+  background-color: #3a404e !important;
+  border-color: var(--rm-cyan) !important;
+  box-shadow: 0 0 0 0.2rem rgba(0, 181, 204, 0.25) !important;
+  color: #ffffff !important;
+}
+
+.text-portal {
+  color: var(--rm-portal) !important;
+}
+
+.text-cyan {
+  color: var(--rm-cyan) !important;
+}
+
+.btn-portal {
+  background-color: var(--rm-portal) !important;
+  color: #0a0a0a !important;
+  font-weight: 600;
+  border: none !important;
+}
+
+.btn-portal:hover,
+.btn-portal:focus {
+  background-color: #82b83a !important;
+  color: #0a0a0a !important;
+}
+
+.card-character {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card-character:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(0, 181, 204, 0.2);
+}
+
+.card-character img {
+  height: 220px;
+  object-fit: cover;
+}
+
+.table-dark-rm {
+  --bs-table-bg: #23272f;
+  --bs-table-striped-bg: #2c313c;
+  --bs-table-color: #f1f5f9;
+  border-color: #4b5262;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #areaImpresionTicket,
+  #areaImpresionTicket * {
+    visibility: visible;
+  }
+  #areaImpresionTicket {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100%;
+    color: #000 !important;
+    background: #fff !important;
+  }
+}

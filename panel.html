@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Principal | Multiverse Manager</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <script>
+    // SEGURIDAD FRONTEND: Bloqueo inmediato si no existe sesión activa
+    if (!sessionStorage.getItem('rm_sesion')) {
+      window.location.replace('index.html');
+    }
+  </script>
+</head>
+<body>
+  <!-- Barra de navegación responsiva -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-rm-card border-bottom border-secondary sticky-top" aria-label="Navegación principal">
+    <div class="container">
+      <a class="navbar-brand fw-bold text-portal" href="#">
+        <i class="bi bi-hurricane me-1" aria-hidden="true"></i> Multiverse App
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContenido" aria-controls="navbarContenido" aria-expanded="false" aria-label="Mostrar menú">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navbarContenido">
+        <div class="ms-auto d-flex flex-column flex-lg-row align-items-lg-center gap-2 mt-3 mt-lg-0">
+          <span class="text-light small">
+            <i class="bi bi-person-circle me-1" aria-hidden="true"></i>
+            <strong id="navNombreUsuario">Usuario</strong>
+          </span>
+          <span id="navBadgeRol" class="badge">Rol</span>
+          <button type="button" id="btnCerrarSesion" class="btn btn-outline-danger btn-sm ms-lg-2">
+            <i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i> Cerrar Sesión
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-4 flex-grow-1">
+    <!-- Alerta global de retroalimentación -->
+    <div id="alertaGlobal" class="alert d-none" role="alert"></div>
+
+    <!-- ========================================================= -->
+    <!-- VISTA 1: ADMINISTRADOR (CRUD Catálogo, Usuarios, Bitácora) -->
+    <!-- ========================================================= -->
+    <section id="vistaAdmin" class="d-none" aria-labelledby="tituloAdmin">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+          <h1 id="tituloAdmin" class="h3 fw-bold text-portal mb-0">Panel de Administración</h1>
+          <p class="text-secondary small mb-0">Gestión CRUD de personajes JSON, control de cuentas y auditoría</p>
+        </div>
+        <button type="button" id="btnSincronizarAPI" class="btn btn-outline-info btn-sm">
+          <i class="bi bi-cloud-download me-1" aria-hidden="true"></i> Restablecer datos desde API
+        </button>
+      </div>
+
+      <!-- Pestañas de funcionalidades del Administrador (3 funcionalidades) -->
+      <ul class="nav nav-tabs border-secondary mb-4" id="adminTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+          <button class="nav-link active text-cyan" id="tab-crud" data-bs-toggle="tab" data-bs-target="#pane-crud" type="button" role="tab">
+            <i class="bi bi-database-gear me-1" aria-hidden="true"></i> 1. CRUD Personajes
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link text-cyan" id="tab-usuarios" data-bs-toggle="tab" data-bs-target="#pane-usuarios" type="button" role="tab">
+            <i class="bi bi-people me-1" aria-hidden="true"></i> 2. Gestión de Usuarios
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link text-cyan" id="tab-bitacora" data-bs-toggle="tab" data-bs-target="#pane-bitacora" type="button" role="tab">
+            <i class="bi bi-clock-history me-1" aria-hidden="true"></i> 3. Bitácora de Accesos
+          </button>
+        </li>
+      </ul>
+
+      <div class="tab-content">
+        <!-- Funcionalidad Admin 1: CRUD Completo de Personajes -->
+        <div class="tab-pane fade show active" id="pane-crud" role="tabpanel">
+          <div class="row g-4">
+            <!-- Formulario de Inserción -->
+            <div class="col-12 col-lg-4">
+              <div class="card bg-rm-card p-3 rounded-3">
+                <h2 class="h5 text-portal mb-3"><i class="bi bi-plus-circle me-1" aria-hidden="true"></i> Alta de Personaje</h2>
+                <form id="formNuevoPersonaje">
+                  <div class="mb-2">
+                    <label for="nuevoNombre" class="form-label small">Nombre</label>
+                    <input type="text" class="form-control form-control-sm bg-dark text-white border-secondary" id="nuevoNombre" required placeholder="Ej. Evil Morty" />
+                  </div>
+                  <div class="mb-2">
+                    <label for="nuevoEstado" class="form-label small">Estado</label>
+                    <select class="form-select form-select-sm bg-dark text-white border-secondary" id="nuevoEstado" required>
+                      <option value="Alive">Alive (Vivo)</option>
+                      <option value="Dead">Dead (Fallecido)</option>
+                      <option value="unknown">unknown (Desconocido)</option>
+                    </select>
+                  </div>
+                  <div class="mb-2">
+                    <label for="nuevaEspecie" class="form-label small">Especie</label>
+                    <input type="text" class="form-control form-control-sm bg-dark text-white border-secondary" id="nuevaEspecie" required placeholder="Ej. Human, Alien, Robot" />
+                  </div>
+                  <div class="mb-2">
+                    <label for="nuevoOrigen" class="form-label small">Origen / Dimensión</label>
+                    <input type="text" class="form-control form-control-sm bg-dark text-white border-secondary" id="nuevoOrigen" required placeholder="Ej. Citadel of Ricks" />
+                  </div>
+                  <div class="mb-3">
+                    <label for="nuevaImagen" class="form-label small">URL de Imagen (opcional)</label>
+                    <input type="url" class="form-control form-control-sm bg-dark text-white border-secondary" id="nuevaImagen" placeholder="https://rickandmortyapi.com/api/character/avatar/118.jpeg" />
+                  </div>
+                  <button type="submit" class="btn btn-portal btn-sm w-100">Guardar en Catálogo</button>
+                </form>
+              </div>
+            </div>
+
+            <!-- Tabla de Consulta, Modificación y Eliminación -->
+            <div class="col-12 col-lg-8">
+              <div class="card bg-rm-card p-3 rounded-3">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                  <h2 class="h5 text-white mb-0">Catálogo Registrado (<span id="contadorPersonajesAdmin">0</span>)</h2>
+                  <input type="search" id="buscadorAdmin" class="form-control form-control-sm bg-dark text-white border-secondary w-auto" placeholder="Buscar por nombre..." aria-label="Buscar personaje en tabla" />
+                </div>
+                <div class="table-responsive">
+                  <table class="table table-dark-rm table-striped table-hover align-middle small mb-0">
+                    <thead>
+                      <tr>
+                        <th>ID</th>
+                        <th>Avatar</th>
+                        <th>Nombre</th>
+                        <th>Estado</th>
+                        <th>Especie</th>
+                        <th>Origen</th>
+                        <th class="text-end">Acciones</th>
+                      </tr>
+                    </thead>
+                    <tbody id="tablaPersonajesAdmin"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Funcionalidad Admin 2: Gestión de Usuarios -->
+        <div class="tab-pane fade" id="pane-usuarios" role="tabpanel">
+          <div class="row g-4">
+            <div class="col-12 col-md-4">
+              <div class="card bg-rm-card p-3 rounded-3">
+                <h2 class="h5 text-portal mb-3">Registrar Nuevo Usuario</h2>
+                <form id="formAdminUsuario">
+                  <div class="mb-2">
+                    <label for="adminRegNombre" class="form-label small">Nombre completo</label>
+                    <input type="text" class="form-control form-control-sm bg-dark text-white border-secondary" id="adminRegNombre" required />
+                  </div>
+                  <div class="mb-2">
+                    <label for="adminRegUser" class="form-label small">Usuario</label>
+                    <input type="text" class="form-control form-control-sm bg-dark text-white border-secondary" id="adminRegUser" required />
+                  </div>
+                  <div class="mb-2">
+                    <label for="adminRegPass" class="form-label small">Contraseña</label>
+                    <input type="password" class="form-control form-control-sm bg-dark text-white border-secondary" id="adminRegPass" minlength="4" required />
+                  </div>
+                  <div class="mb-3">
+                    <label for="adminRegRol" class="form-label small">Rol asignado</label>
+                    <select class="form-select form-select-sm bg-dark text-white border-secondary" id="adminRegRol">
+                      <option value="usuario">Usuario Final</option>
+                      <option value="admin">Administrador</option>
+                    </select>
+                  </div>
+                  <button type="submit" class="btn btn-portal btn-sm w-100">Crear Cuenta</button>
+                </form>
+              </div>
+            </div>
+            <div class="col-12 col-md-8">
+              <div class="card bg-rm-card p-3 rounded-3">
+                <h2 class="h5 text-white mb-3">Cuentas Activas en LocalStorage</h2>
+                <div class="table-responsive">
+                  <table class="table table-dark-rm table-striped align-middle small mb-0">
+                    <thead>
+                      <tr>
+                        <th>Nombre</th>
+                        <th>Usuario</th>
+                        <th>Rol</th>
+                        <th class="text-end">Eliminar</th>
+                      </tr>
+                    </thead>
+                    <tbody id="tablaUsuariosAdmin"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Funcionalidad Admin 3: Bitácora de Accesos -->
+        <div class="tab-pane fade" id="pane-bitacora" role="tabpanel">
+          <div class="card bg-rm-card p-3 rounded-3">
+            <h2 class="h5 text-white mb-3">Historial de Inicios de Sesión</h2>
+            <div class="table-responsive">
+              <table class="table table-dark-rm table-striped small mb-0">
+                <thead>
+                  <tr>
+                    <th>Fecha y Hora</th>
+                    <th>Usuario</th>
+                    <th>Rol</th>
+                  </tr>
+                </thead>
+                <tbody id="tablaBitacoraAdmin"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VISTA 2: USUARIO FINAL (Consulta, Escuadrón CRUD, Ticket) -->
+    <!-- ========================================================= -->
+    <section id="vistaUsuario" class="d-none" aria-labelledby="tituloUsuario">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+          <h1 id="tituloUsuario" class="h3 fw-bold text-portal mb-0">Explorador del Multiverso</h1>
+          <p class="text-secondary small mb-0">Consulta personajes en tiempo real, arma tu escuadrón y genera tu pase interdimensional</p>
+        </div>
+        <button type="button" class="btn btn-portal" data-bs-toggle="offcanvas" data-bs-target="#offcanvasEscuadron" aria-controls="offcanvasEscuadron">
+          <i class="bi bi-shield-shaded me-1" aria-hidden="true"></i> Mi Escuadrón (<span id="badgeContadorEscuadron">0</span>)
+        </button>
+      </div>
+
+      <!-- Funcionalidad Usuario 1: Consulta y Filtrado de Datos JSON -->
+      <div class="card bg-rm-card p-3 rounded-3 mb-4">
+        <div class="row g-2 align-items-end">
+          <div class="col-12 col-md-5">
+            <label for="filtroNombreUsuario" class="form-label small text-light">Buscar personaje</label>
+            <input type="search" id="filtroNombreUsuario" class="form-control bg-dark text-white border-secondary" placeholder="Ej. Rick, Morty, Summer..." />
+          </div>
+          <div class="col-6 col-md-4">
+            <label for="filtroEstadoUsuario" class="form-label small text-light">Filtrar por estado</label>
+            <select id="filtroEstadoUsuario" class="form-select bg-dark text-white border-secondary">
+              <option value="ALL">Todos los estados</option>
+              <option value="Alive">Alive (Vivo)</option>
+              <option value="Dead">Dead (Fallecido)</option>
+              <option value="unknown">unknown (Desconocido)</option>
+            </select>
+          </div>
+          <div class="col-6 col-md-3">
+            <button type="button" id="btnLimpiarFiltros" class="btn btn-outline-secondary w-100">Limpiar filtros</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grid de tarjetas responsivas -->
+      <div id="gridCatalogoUsuario" class="row g-4" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <!-- Offcanvas: Funcionalidad Usuario 2 (CRUD de Escuadrón) & 3 (Generación de Pase/Ticket) -->
+  <div class="offcanvas offcanvas-end bg-rm-card text-white" tabindex="-1" id="offcanvasEscuadron" aria-labelledby="tituloOffcanvas">
+    <div class="offcanvas-header border-bottom border-secondary">
+      <h2 class="offcanvas-title h5 text-portal" id="tituloOffcanvas">Mi Escuadrón Interdimensional</h2>
+      <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Cerrar panel"></button>
+    </div>
+    <div class="offcanvas-body d-flex flex-column">
+      <p class="small text-secondary">Asigna misiones tácticas a tus reclutas o elimina integrantes antes de emitir tu pase.</p>
+      <div id="listaEscuadronUsuario" class="flex-grow-1 overflow-auto pe-1"></div>
+      <div class="pt-3 border-top border-secondary mt-3">
+        <button type="button" id="btnGenerarComprobante" class="btn btn-portal w-100">
+          <i class="bi bi-file-earmark-check me-1" aria-hidden="true"></i> Generar Pase Oficial (Ticket)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Editar Personaje (Administrador) -->
+  <div class="modal fade" id="modalEditarPersonaje" tabindex="-1" aria-labelledby="tituloModalEditar" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content bg-rm-card text-white border-secondary">
+        <div class="modal-header border-secondary">
+          <h3 class="modal-title h5 text-portal" id="tituloModalEditar">Modificar Personaje</h3>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <form id="formEditarPersonaje">
+          <div class="modal-body">
+            <input type="hidden" id="editId" />
+            <div class="mb-2">
+              <label for="editNombre" class="form-label small">Nombre</label>
+              <input type="text" class="form-control bg-dark text-white border-secondary" id="editNombre" required />
+            </div>
+            <div class="mb-2">
+              <label for="editEstado" class="form-label small">Estado</label>
+              <select class="form-select bg-dark text-white border-secondary" id="editEstado" required>
+                <option value="Alive">Alive</option>
+                <option value="Dead">Dead</option>
+                <option value="unknown">unknown</option>
+              </select>
+            </div>
+            <div class="mb-2">
+              <label for="editEspecie" class="form-label small">Especie</label>
+              <input type="text" class="form-control bg-dark text-white border-secondary" id="editEspecie" required />
+            </div>
+            <div class="mb-2">
+              <label for="editOrigen" class="form-label small">Origen</label>
+              <input type="text" class="form-control bg-dark text-white border-secondary" id="editOrigen" required />
+            </div>
+            <div class="mb-2">
+              <label for="editImagen" class="form-label small">URL de Imagen</label>
+              <input type="url" class="form-control bg-dark text-white border-secondary" id="editImagen" required />
+            </div>
+          </div>
+          <div class="modal-footer border-secondary">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-portal btn-sm">Guardar Cambios</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Inspección de Ficha JSON (Usuario Final) -->
+  <div class="modal fade" id="modalDetalleJSON" tabindex="-1" aria-labelledby="tituloModalJSON" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content bg-rm-card text-white border-secondary">
+        <div class="modal-header border-secondary">
+          <h3 class="modal-title h5 text-cyan" id="tituloModalJSON">Detalle de Registro JSON</h3>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body" id="contenidoDetalleJSON"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Comprobante / Pase Interdimensional (Usuario Final) -->
+  <div class="modal fade" id="modalComprobante" tabindex="-1" aria-labelledby="tituloComprobante" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content bg-rm-card text-white border-secondary">
+        <div class="modal-header border-secondary">
+          <h3 class="modal-title h5 text-portal" id="tituloComprobante">Pase Oficial de Escuadrón</h3>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body" id="areaImpresionTicket"></div>
+        <div class="modal-footer border-secondary">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cerrar</button>
+          <button type="button" class="btn btn-portal btn-sm" onclick="window.print()">
+            <i class="bi bi-printer me-1" aria-hidden="true"></i> Imprimir / Guardar PDF
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="py-3 text-center text-secondary small border-top border-secondary mt-auto">
+    <div class="container">Sistema de Gestión Multiversal • API JSON Rick &amp; Morty</div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="./rol/js/auth.js"></script>
+  <script src="./rol/js/app.js"></script>
+</body>
+</html>
